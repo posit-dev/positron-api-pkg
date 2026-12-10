@@ -150,6 +150,7 @@ This package is pre-1.0. Different parts have different levels of stability. The
 
 | Surface | Stability | What to expect |
 |---------|-----------|----------------|
+| 0.2.16 | 2026.12.0+ |
 | 0.2.15 | 2026.11.1+ |
 | 0.2.14 | 2026.11.0+ |
 | 0.2.13 | 2026.10.2+ |
@@ -170,6 +171,7 @@ This table shows which version of Positron each package version was built agains
 
 | @posit-dev/positron | Positron Version | VS Code API | Notes |
 |---------------------|------------------|-------------|-------|
+| 0.2.16 | 2026.12.0+ |
 | 0.2.15 | 2026.11.1+ |
 | 0.2.14 | 2026.11.0+ |
 | 0.2.13 | 2026.10.2+ |
