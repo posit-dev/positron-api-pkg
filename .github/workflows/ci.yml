@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22', '24']
+
+    defaults:
+      run:
+        working-directory: positron-api-pkg
+
+    steps:
+      # build.js expects the Positron repo as a sibling directory, so check out
+      # both repos side by side under the workspace.
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+        with:
+          path: positron-api-pkg
+
+      # The build reads only the API type definitions and the base tsconfig
+      # from Positron, so a sparse checkout avoids cloning the whole repo.
+      - name: Checkout Positron (sparse)
+        uses: actions/checkout@v4
+        with:
+          repository: posit-dev/positron
+          path: positron
+          sparse-checkout: |
+            src/positron-dts
+            src/tsconfig.base.json
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: positron-api-pkg/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and test
+        run: npm run test:coverage
